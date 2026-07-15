@@ -1,0 +1,22 @@
+@base = http://localhost:3000
+GET {{base}}/health
+###
+POST {{base}}/documents
+Content-Type: application/json
+
+{"id":"campaign-b","title":"Campaign B Review","source":"synthetic/campaign-b","content":"Campaign B failed because of poor audience segmentation."}
+###
+POST {{base}}/search
+Content-Type: application/json
+
+{"query":"Why did Campaign B fail?","debug":true}
+###
+POST {{base}}/answer
+Content-Type: application/json
+
+{"query":"Why did Campaign B fail?","debug":true}
+### Abstention example
+POST {{base}}/answer
+Content-Type: application/json
+
+{"query":"What was the company's 2029 revenue?"}

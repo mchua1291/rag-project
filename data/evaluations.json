@@ -1,0 +1,23 @@
+[
+  {
+    "id": "campaign-b-failure",
+    "query": "Why did Campaign B fail?",
+    "relevantDocumentIds": ["campaign-b"],
+    "expectedAnswerFragments": ["poor audience segmentation"],
+    "shouldAbstain": false
+  },
+  {
+    "id": "campaign-a-success",
+    "query": "Why did Campaign A perform well?",
+    "relevantDocumentIds": ["campaign-a"],
+    "expectedAnswerFragments": ["strong audience targeting"],
+    "shouldAbstain": false
+  },
+  {
+    "id": "unknown-financial-question",
+    "query": "What was the company's 2029 revenue?",
+    "relevantDocumentIds": [],
+    "expectedAnswerFragments": [],
+    "shouldAbstain": true
+  }
+]

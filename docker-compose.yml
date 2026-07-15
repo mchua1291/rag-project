@@ -1,0 +1,7 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment: { POSTGRES_DB: rag, POSTGRES_USER: rag, POSTGRES_PASSWORD: local-development-only }
+    ports: ['5432:5432']
+    volumes: [rag_pgdata:/var/lib/postgresql/data]
+volumes: { rag_pgdata: {} }

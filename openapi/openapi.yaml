@@ -1,0 +1,146 @@
+openapi: 3.1.0
+info:
+  title: Educational RAG API
+  version: 1.0.0
+  description: Offline-first API exposing each retrieval and grounded-generation stage.
+servers: [{ url: 'http://localhost:3000' }]
+paths:
+  /health:
+    get:
+      summary: Liveness
+      responses: { '200': { description: Healthy } }
+  /ready:
+    get:
+      summary: Readiness and stored chunk count
+      responses: { '200': { description: Ready } }
+  /documents:
+    get:
+      summary: List documents
+      responses: { '200': { description: Document list } }
+    post:
+      summary: Ingest one document
+      requestBody:
+        {
+          required: true,
+          content: { application/json: { schema: { $ref: '#/components/schemas/DocumentInput' } } }
+        }
+      responses:
+        { '201': { description: Created }, '400': { $ref: '#/components/responses/Error' } }
+  /documents/bulk:
+    post:
+      summary: Ingest up to 50 documents
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                {
+                  schema:
+                    {
+                      type: object,
+                      required: [documents],
+                      properties:
+                        {
+                          documents:
+                            {
+                              type: array,
+                              maxItems: 50,
+                              items: { $ref: '#/components/schemas/DocumentInput' }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+      responses: { '201': { description: Created } }
+  /documents/{id}:
+    delete:
+      summary: Delete one document and its chunks
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        { '200': { description: Deleted }, '404': { $ref: '#/components/responses/Error' } }
+  /search:
+    post:
+      summary: Retrieve ranked chunks
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                {
+                  schema: { $ref: '#/components/schemas/Query' },
+                  examples:
+                    { campaign: { value: { query: 'Why did Campaign B fail?', debug: true } } }
+                }
+            }
+        }
+      responses: { '200': { description: Ranked candidates } }
+  /answer:
+    post:
+      summary: Generate a grounded answer or abstain
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                {
+                  schema: { $ref: '#/components/schemas/Query' },
+                  examples:
+                    {
+                      answer: { value: { query: 'Why did Campaign B fail?', debug: true } },
+                      abstention: { value: { query: "What was the company's 2029 revenue?" } }
+                    }
+                }
+            }
+        }
+      responses:
+        {
+          '200': { description: Grounded answer or abstention },
+          '502': { $ref: '#/components/responses/Error' }
+        }
+components:
+  schemas:
+    DocumentInput:
+      type: object
+      required: [title, source, content]
+      properties:
+        {
+          id: { type: string },
+          title: { type: string },
+          source: { type: string },
+          content: { type: string },
+          metadata: { type: object, additionalProperties: true }
+        }
+    Query:
+      type: object
+      required: [query]
+      properties: { query: { type: string }, debug: { type: boolean, default: false } }
+  responses:
+    Error:
+      description: Safe structured error
+      content:
+        {
+          application/json:
+            {
+              schema:
+                {
+                  type: object,
+                  properties:
+                    {
+                      error:
+                        {
+                          type: object,
+                          properties:
+                            {
+                              code: { type: string },
+                              message: { type: string },
+                              requestId: { type: string }
+                            }
+                        }
+                    }
+                }
+            }
+        }
